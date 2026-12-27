@@ -12,7 +12,7 @@ services:
       INIT_DNS: ${VPN_DNS:-} # WARN: Remove empty DNS entry and add keepalive 25 via GUI
       INIT_IPV4_CIDR: "172.16.14.0/24"
       INIT_IPV6_CIDR: "2001:0DB8::/32"
-      INIT_ALLOWED_IPS: "172.16.14.0/24,2001:0DB8::/32,172.16.15.0/24"
+      INIT_ALLOWED_IPS: "172.16.14.0/24,2001:0DB8::/32,172.16.15.0/24,2001:0DB9::/32"
     volumes:
       - type: volume
         source: wireguard-conf-vol
@@ -33,6 +33,7 @@ services:
         driver_opts:
           com.docker.network.endpoint.ifname: eth1
         ipv4_address: 172.16.15.253
+        ipv6_address: 2001:0DB9::253
       traefik-2-wireguard:
         driver_opts:
           com.docker.network.endpoint.ifname: eth2
@@ -113,6 +114,7 @@ services:
       cloudflared-2-traefik:
       wireguard-2-internal:
         ipv4_address: 172.16.15.1 # WARN: Makes ports above accessible over VPN
+        ipv6_address: 2001:0DB9::1 # WARN: Makes ports above accessible over VPN
     restart: unless-stopped
 
   cloudflared:
@@ -794,11 +796,14 @@ networks:
   wireguard-2-internal:
     internal: true
     driver: bridge
+    enable_ipv6: true
     ipam:
       driver: default
       config:
         - subnet: "172.16.15.0/24"
           gateway: "172.16.15.254"
+        - subnet: "2001:0DB9::/32"
+          gateway: "2001:0DB9::254"
   traefik-2-internet:
     internal: false
   traefik-2-wireguard:
