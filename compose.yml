@@ -185,10 +185,13 @@ services:
       LLDAP_LDAP_USER_PASS: ${LLDAP_ADMIN_PASSWORD}
       LLDAP_DATABASE_URL: "postgres://${LLDAP_POSTGRES_USER:-lld}:${LLDAP_POSTGRES_PASSWORD}@lldap-postgres/${LLDAP_POSTGRES_DB:-lld}"
     networks:
-      - lldap-2-postgres
-      - traefik-2-lldap
-      - authelia-2-lldap
-      - sftpgo-2-lldap
+      lldap-2-postgres:
+      traefik-2-lldap:
+      authelia-2-lldap:
+      sftpgo-2-lldap:
+      wireguard-2-internal:
+        ipv4_address: 172.16.15.2 # WARN: Makes ports above accessible over VPN
+        ipv6_address: 2001:0DB9::2 # WARN: Makes ports above accessible over VPN
     restart: unless-stopped
     depends_on:
       lldap-postgres:
